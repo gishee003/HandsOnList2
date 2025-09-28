@@ -1,0 +1,60 @@
+/*
+ *****************************************************
+Name: 31a.c
+Author: Kirti Nigam
+Description :Write a program to create a semaphore and initialize value to the semaphore.
+a. create a binary semaphore
+Date: 23rd September 2025
+ *******************************************************
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
+#include <sys/types.h>
+
+union semun {
+    int val;
+    struct semid_ds *buf;
+    unsigned short *array;
+};
+
+int main() {
+    key_t key;
+    int semid;
+    union semun arg;
+
+    key = ftok("semfile", 75);
+    if (key == -1) {
+        perror("ftok");
+        exit(1);
+    }
+
+    semid = semget(key, 1, 0666 | IPC_CREAT);
+    if (semid == -1) {
+        perror("semget");
+        exit(1);
+    }
+
+    arg.val = 1;
+    if (semctl(semid, 0, SETVAL, arg) == -1) {
+        perror("semctl - SETVAL");
+        exit(1);
+    }
+
+    printf("Binary semaphore created and initialized to 1.\n");
+    return 0;
+}
+
+/*
+ ********************************************************
+ OUTPUT
+ 
+kirtinigam003@kirtinigam003:~/Desktop/HandsOnList2$ touch semfile
+kirtinigam003@kirtinigam003:~/Desktop/HandsOnList2$ ./31a
+Binary semaphore created and initialized to 1.
+
+ ********************************************************
+ */
+
